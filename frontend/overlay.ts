@@ -1,5 +1,5 @@
 /**
- * The small cross shown over a game's cover when hovering it in the Recent
+ * The crossed-out eye shown over a game's cover when hovering it in the Recent
  * Games shelf. The library lives in its own window, whose document is reached
  * through Steam's popup manager; it is watched so the crosses follow the shelf
  * as Steam re-renders it.
@@ -13,11 +13,15 @@ const BUTTON_CLASS = 'recent-games-cleaner-hide';
 const CARD_ATTR = 'data-recent-games-cleaner';
 const SHELF_ID = 'recent-games';
 
+/** A crossed-out eye, drawn with the current text colour. */
+const EYE_OFF_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17.7 17.7 0 0 1-3.2 4.2"/><path d="M6.6 6.6C3.7 8.5 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><line x1="2" y1="2" x2="22" y2="22"/></svg>`;
+
 const CSS = `
 .${BUTTON_CLASS} {
 	position: absolute; top: 6px; right: 6px; z-index: 10;
-	width: 26px; height: 26px; padding: 0; border: none; border-radius: 50%;
-	background: rgba(0, 0, 0, 0.7); color: #fff; font-size: 15px; line-height: 26px;
+	width: 28px; height: 28px; padding: 0; border: none; border-radius: 50%;
+	display: flex; align-items: center; justify-content: center;
+	background: rgba(0, 0, 0, 0.7); color: #fff;
 	cursor: pointer; opacity: 0; transition: opacity .15s, background .15s;
 }
 [${CARD_ATTR}]:hover .${BUTTON_CLASS} { opacity: 1; }
@@ -63,7 +67,7 @@ function decorate(doc: Document) {
 		button.type = 'button';
 		button.title = label;
 		button.setAttribute('aria-label', label);
-		button.textContent = '✕';
+		button.innerHTML = EYE_OFF_SVG;
 		// Capture the click before Steam's card opens the game page.
 		const stop = (e: Event) => { e.preventDefault(); e.stopPropagation(); };
 		button.addEventListener('mousedown', stop);
