@@ -18,7 +18,7 @@ const EYE_OFF_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none"
 
 const CSS = `
 .${BUTTON_CLASS} {
-	position: absolute; top: 6px; right: 6px; z-index: 10;
+	position: absolute; top: 8px; right: 8px; z-index: 10;
 	width: 28px; height: 28px; padding: 0; border: none; border-radius: 50%;
 	display: flex; align-items: center; justify-content: center;
 	background: rgba(0, 0, 0, 0.7); color: #fff;
@@ -61,7 +61,9 @@ function decorate(doc: Document) {
 		const app = appOf(card);
 		if (!app) continue;
 		card.setAttribute(CARD_ATTR, '');
-		if (doc.defaultView?.getComputedStyle(card).position === 'static') card.style.position = 'relative';
+		// On the cover itself, below the card's date line, whatever the theme.
+		const host = card.querySelector<HTMLElement>('[class*="RecentGameMediaContainer"]') ?? card;
+		if (doc.defaultView?.getComputedStyle(host).position === 'static') host.style.position = 'relative';
 		const button = doc.createElement('button');
 		button.className = BUTTON_CLASS;
 		button.type = 'button';
@@ -76,7 +78,7 @@ function decorate(doc: Document) {
 			const current = appOf(card) ?? app;
 			hide(current.appid, 'untilPlayed', current.rt_recent_activity_time ?? 0);
 		});
-		card.appendChild(button);
+		host.appendChild(button);
 	}
 }
 

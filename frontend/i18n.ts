@@ -12,6 +12,7 @@ const en = {
 	levelVisible: 'Visible',
 	levelHidden: 'Hidden',
 	levelForever: 'Hidden for good',
+	levelForeverShort: 'For good',
 	unknown: (id: number) => `App ${id}`,
 };
 
@@ -27,6 +28,7 @@ const fr: typeof en = {
 	levelVisible: 'Visible',
 	levelHidden: 'Masqué',
 	levelForever: 'Masqué définitivement',
+	levelForeverShort: 'Définitif',
 	unknown: (id) => `Application ${id}`,
 };
 

@@ -29,6 +29,11 @@ function changed() {
 	for (const l of listeners) l();
 }
 
+/** Something the panel shows changed (the games in the shelf): re-render the listeners. */
+export function notify() {
+	changed();
+}
+
 export function subscribe(listener: () => void): () => void {
 	listeners.add(listener);
 	return () => listeners.delete(listener);

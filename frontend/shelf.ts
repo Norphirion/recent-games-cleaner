@@ -8,7 +8,7 @@
  */
 
 import { useSyncExternalStore } from 'react';
-import { getHidden, getVersion, show, subscribe } from './store';
+import { getHidden, getVersion, notify, show, subscribe } from './store';
 
 export interface AppOverview {
 	appid: number;
@@ -18,6 +18,14 @@ export interface AppOverview {
 
 /** What the shelf showed last, for the settings panel. */
 let lastShelf: AppOverview[] = [];
+
+/** Records the shelf's list; tells the settings panel when the games in it changed. */
+function remember(list: AppOverview[]) {
+	const before = lastShelf.map((a) => a.appid).join();
+	lastShelf = list;
+	// Not during render: let the panel re-render right after.
+	if (list.map((a) => a.appid).join() !== before) queueMicrotask(notify);
+}
 export function getLastShelf(): AppOverview[] {
 	return lastShelf;
 }
@@ -33,7 +41,7 @@ export function useShelfGames(steamApps: AppOverview[]): AppOverview[] {
 	const hidden = getHidden();
 	const ids = Object.keys(hidden);
 	if (!ids.length) {
-		lastShelf = steamApps;
+		remember(steamApps);
 		return steamApps;
 	}
 
@@ -53,6 +61,6 @@ export function useShelfGames(steamApps: AppOverview[]): AppOverview[] {
 	}
 	// Not during render: update the store right after.
 	if (played.length) queueMicrotask(() => show(...played));
-	lastShelf = out;
+	remember(out);
 	return out;
 }
