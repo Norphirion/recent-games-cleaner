@@ -1,0 +1,18 @@
+[plugin]
+id = "recent-games-cleaner"
+name = "Recent Games Cleaner"
+version = "0.1.0"
+author = "Norphirion"
+description = "Hide games from the Recent Games shelf of your Steam library, and let older games take their place."
+
+[backend]
+entry = "backend/main.lua"
+sources = ["backend/**/*.lua"]
+
+[frontend]
+entry = "frontend/index.tsx"
+
+[dev]
+# Restart the plugin after each local build (starlight pack/watch without --of).
+auto_restart = true
+reload_steamui_when = "both"
