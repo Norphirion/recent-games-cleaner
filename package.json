@@ -1,6 +1,6 @@
 {
   "name": "recent-games-cleaner",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Hide games from the Recent Games shelf of your Steam library",
   "type": "module",
   "author": "Norphirion",

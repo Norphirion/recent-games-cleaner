@@ -14,7 +14,15 @@ export interface AppOverview {
 	appid: number;
 	display_name: string;
 	rt_recent_activity_time?: number;
+	app_type?: number;
 }
+
+/**
+ * Library entries Steam's own shelf never shows: soundtracks (music) and
+ * videos. Downloading a soundtrack gives it a recent activity time, so the
+ * whole-library list used below would otherwise pick them up.
+ */
+const NOT_PLAYABLE = new Set([2048 /* video */, 8192 /* music */]);
 
 /** What the shelf showed last, for the settings panel. */
 let lastShelf: AppOverview[] = [];
@@ -51,7 +59,7 @@ export function useShelfGames(steamApps: AppOverview[]): AppOverview[] {
 	const out: AppOverview[] = [];
 	for (const app of all) {
 		if (out.length >= steamApps.length) break;
-		if (!app.rt_recent_activity_time) continue;
+		if (!app.rt_recent_activity_time || NOT_PLAYABLE.has(app.app_type ?? 0)) continue;
 		const entry = hidden[app.appid];
 		if (entry) {
 			if (entry.mode === 'untilPlayed' && app.rt_recent_activity_time > entry.at) played.push(app.appid);
