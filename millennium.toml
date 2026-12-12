@@ -1,9 +1,9 @@
 [plugin]
 id = "recent-games-cleaner"
 name = "Recent Games Cleaner"
-version = "0.1.1"
+version = "0.2.0"
 author = "Norphirion"
-description = "Hide games from the Recent Games shelf of your Steam library, and let older games take their place."
+description = "Hide games from the Recent Games shelf of your Steam library and from Big Picture's home, and let older games take their place."
 
 [backend]
 entry = "backend/main.lua"
@@ -13,6 +13,6 @@ sources = ["backend/**/*.lua"]
 entry = "frontend/index.tsx"
 
 [dev]
-# Restart the plugin after each local build (starlight pack/watch without --of).
-auto_restart = true
-reload_steamui_when = "both"
+# No hot restart after a local build: on a running Steam it can leave the client
+# stuck. Quit Steam, copy the packed plugin, start Steam again.
+auto_restart = false

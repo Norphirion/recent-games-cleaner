@@ -2,8 +2,9 @@
 
 const en = {
 	hide: 'Hide from Recent Games',
+	showAgain: 'Show in Recent Games again',
 	hiddenTitle: 'Hidden games',
-	hiddenNone: 'No hidden game. Hover a cover in the Recent Games shelf and click the eye to hide it.',
+	hiddenNone: 'No hidden game. Hover a cover in the Recent Games shelf and click the eye, or use the menu of the game.',
 	levelsHint: 'Hidden: the game comes back when you play it again. Hidden for good: it stays hidden.',
 	showAll: 'Show all again',
 	shelfTitle: 'In the Recent Games shelf',
@@ -18,8 +19,9 @@ const en = {
 
 const fr: typeof en = {
 	hide: 'Masquer des jeux récents',
+	showAgain: 'Réafficher dans les jeux récents',
 	hiddenTitle: 'Jeux masqués',
-	hiddenNone: "Aucun jeu masqué. Survolez une jaquette de l'étagère « Jeux récents » et cliquez sur l'œil pour la masquer.",
+	hiddenNone: "Aucun jeu masqué. Survolez une jaquette de l'étagère « Jeux récents » et cliquez sur l'œil, ou passez par le menu du jeu.",
 	levelsHint: 'Masqué : le jeu revient quand vous y rejouez. Masqué définitivement : il reste masqué.',
 	showAll: 'Tout réafficher',
 	shelfTitle: "Dans l'étagère « Jeux récents »",
