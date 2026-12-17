@@ -1,7 +1,7 @@
 [plugin]
 id = "recent-games-cleaner"
 name = "Recent Games Cleaner"
-version = "0.2.0"
+version = "0.2.1"
 author = "Norphirion"
 description = "Hide games from the Recent Games shelf of your Steam library and from Big Picture's home, and let older games take their place."
 

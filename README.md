@@ -25,7 +25,7 @@ The list of hidden games is kept in Millennium's plugin settings, on your PC. Th
 
 ## Installing
 
-Requires a Millennium version that installs `.star` plugins (tested with 3.7.0-beta.2 on Windows 11).
+Requires a Millennium version that installs `.star` plugins (tested with 3.7.0 on Windows 11, with the Steam client of December 16, 2026).
 
 1. Download `recent-games-cleaner.star` from the [latest release](https://github.com/Norphirion/recent-games-cleaner/releases/latest).
 2. Drop it into Millennium's plugin list, or copy it into `Steam\millennium\plugins\`.

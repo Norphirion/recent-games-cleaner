@@ -21,20 +21,27 @@ end
 -- The shelf component reads `<store>.GetCollection(<ids>.Recent).visibleApps`.
 -- Steam reads that collection in four other places too, so the net is cast on
 -- what only the shelf has right after it: the empty check and its layout.
-local SHELF_LIST = [[[\w$]+\.[\w$]+\.GetCollection\([\w$]+\.[\w$]+\.Recent\)\.visibleApps]]
+-- Names are matched with or without a module prefix (`a.b.c` or `b.c`): Steam
+-- switched from one to the other in December 2026.
+local SHELF_LIST = [[(?:[\w$]+\.)+GetCollection\((?:[\w$]+\.)+Recent\)\.visibleApps]]
+local SHELF_NEXT = [[,[\w$]+=[\w$]+\.length===0,[\w$]+=[\w$]+\.bShortLayout]]
 
-local BIG_PICTURE_LIST = [[=([\w$]+\(\)),([\w$]+=[\w$]+\.useMemo\(\(\)=>JSON\.parse\([\w$]+\),\[[\w$]+\]\),[\w$]+=(\(0,[\w$]+\.[\w$]+\))\(\(\)=>[\w$]+\.[\w$]+\.MainRunningApp)]]
-local GAME_MENU = [[(\(0,[\w$]+\.jsx\)\([\w$]+,\{rgApps:([\w$]+)\}\),)([\w$]+\.length==1&&![\w$]+\.[\w$]+\.BKioskModeLocked\(\))]]
+local BIG_PICTURE_LIST = [[=([\w$]+\(\)),([\w$]+=[\w$]+\.useMemo\(\(\)=>JSON\.parse\([\w$]+\),\[[\w$]+\]\),[\w$]+=(\(0,[\w$]+\.[\w$]+\)|[\w$]+)\(\(\)=>(?:[\w$]+\.)+MainRunningApp)]]
+local GAME_MENU = [[(\(0,[\w$]+\.jsx\)\([\w$]+,\{rgApps:([\w$]+)\}\),)([\w$]+\.length==1&&!(?:[\w$]+\.)+BKioskModeLocked\(\))]]
+
+-- Steam used to ship its interface as one sp.js; since December 2026 it is
+-- split into chunk~<hash>.js files whose names change with each update.
+local STEAM_UI = [[(?:sp|chunk~[0-9a-f]+)\.js]]
 
 local function get_patches()
     return {
         {
-            find = "[\\w$]+=" .. SHELF_LIST .. [[,[\w$]+=[\w$]+\.length===0,[\w$]+=[\w$]+\.bShortLayout]],
-            file = [[sp\.js]],
+            find = "[\\w$]+=" .. SHELF_LIST .. SHELF_NEXT,
+            file = STEAM_UI,
             transforms = {
                 {
-                    match = "(" .. SHELF_LIST .. ")",
-                    replace = [[(#{{self}}?.useShelfGames?.(\1)??\1)]],
+                    match = "(" .. SHELF_LIST .. ")(" .. SHELF_NEXT .. ")",
+                    replace = [[(#{{self}}?.useShelfGames?.(\1)??\1)\2]],
                 },
             },
         },
@@ -44,7 +51,7 @@ local function get_patches()
         -- follows Steam's data, is handed over too.
         {
             find = BIG_PICTURE_LIST,
-            file = [[sp\.js]],
+            file = STEAM_UI,
             transforms = {
                 {
                     match = BIG_PICTURE_LIST,
@@ -56,7 +63,7 @@ local function get_patches()
         -- the entry goes right before the separator above Properties.
         {
             find = GAME_MENU,
-            file = [[sp\.js]],
+            file = STEAM_UI,
             transforms = {
                 {
                     match = GAME_MENU,
