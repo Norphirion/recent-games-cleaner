@@ -27,6 +27,9 @@ const listeners = new Set<() => void>();
 function changed() {
 	version++;
 	for (const l of listeners) l();
+	// The patched parts of Steam cannot import this module: see main.lua.
+	(window as any).recentGamesCleanerVersion = version;
+	window.dispatchEvent(new Event('recent-games-cleaner'));
 }
 
 /** Something the panel shows changed (the games in the shelf): re-render the listeners. */

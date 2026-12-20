@@ -24,38 +24,49 @@ end
 -- Names are matched with or without a module prefix (`a.b.c` or `b.c`): Steam
 -- switched from one to the other in December 2026.
 local SHELF_LIST = [[(?:[\w$]+\.)+GetCollection\((?:[\w$]+\.)+Recent\)\.visibleApps]]
+-- React's name is read a little before the list, in the same component.
+local SHELF_REACT = [[([\w$]+)(\.useImperativeHandle\([^;]{1,120};let [^;]{1,160}?,[\w$]+=)]]
 local SHELF_NEXT = [[,[\w$]+=[\w$]+\.length===0,[\w$]+=[\w$]+\.bShortLayout]]
 
-local BIG_PICTURE_LIST = [[=([\w$]+\(\)),([\w$]+=[\w$]+\.useMemo\(\(\)=>JSON\.parse\([\w$]+\),\[[\w$]+\]\),[\w$]+=(\(0,[\w$]+\.[\w$]+\)|[\w$]+)\(\(\)=>(?:[\w$]+\.)+MainRunningApp)]]
+local BIG_PICTURE_LIST = [[=([\w$]+\(\)),([\w$]+=([\w$]+)\.useMemo\(\(\)=>JSON\.parse\([\w$]+\),\[[\w$]+\]\),[\w$]+=(\(0,[\w$]+\.[\w$]+\)|[\w$]+)\(\(\)=>(?:[\w$]+\.)+MainRunningApp)]]
 local GAME_MENU = [[(\(0,[\w$]+\.jsx\)\([\w$]+,\{rgApps:([\w$]+)\}\),)([\w$]+\.length==1&&!(?:[\w$]+\.)+BKioskModeLocked\(\))]]
 
 -- Steam used to ship its interface as one sp.js; since December 2026 it is
 -- split into chunk~<hash>.js files whose names change with each update.
 local STEAM_UI = [[(?:sp|chunk~[0-9a-f]+)\.js]]
 
+-- Booting straight into Big Picture draws its home before Millennium has created
+-- its list of plugins, and before this plugin is in it. So the patched code never
+-- assumes either, and calls the same React hooks with or without the plugin:
+-- React takes the page down when a component changes its hooks on the way. The
+-- frontend bumps the version and sends the event when its list changes, its
+-- first load included, which draws the page again.
+local PLUGIN = [[window.PLUGIN_LIST?.["recent-games-cleaner"]?]]
+local FOLLOW = [[.useSyncExternalStore(rgcDraw=>(window.addEventListener("recent-games-cleaner",rgcDraw),()=>window.removeEventListener("recent-games-cleaner",rgcDraw)),()=>window.recentGamesCleanerVersion??0)]]
+
 local function get_patches()
     return {
         {
-            find = "[\\w$]+=" .. SHELF_LIST .. SHELF_NEXT,
+            find = SHELF_REACT .. SHELF_LIST .. SHELF_NEXT,
             file = STEAM_UI,
             transforms = {
                 {
-                    match = "(" .. SHELF_LIST .. ")(" .. SHELF_NEXT .. ")",
-                    replace = [[(#{{self}}?.useShelfGames?.(\1)??\1)\2]],
+                    match = SHELF_REACT .. "(" .. SHELF_LIST .. ")(" .. SHELF_NEXT .. ")",
+                    replace = [[\1\2(rgcList=>(\1]] .. FOLLOW .. "," .. PLUGIN .. [[.shelfGames?.(rgcList)??rgcList))(\3)\4]],
                 },
             },
         },
         -- Big Picture's home builds its own list (played on this PC, bought
         -- lately, installed) and hands it over as JSON: the only place in Steam
         -- that parses a hook's result this way. The hook right after it, which
-        -- follows Steam's data, is handed over too.
+        -- follows Steam's data, wraps the call.
         {
             find = BIG_PICTURE_LIST,
             file = STEAM_UI,
             transforms = {
                 {
                     match = BIG_PICTURE_LIST,
-                    replace = [[=(rgcList=>#{{self}}?.useBigPictureGames?.(rgcList,\3)??rgcList)(\1),\2]],
+                    replace = [[=(rgcList=>(\3]] .. FOLLOW .. [[,\4(()=>]] .. PLUGIN .. [[.bigPictureGames?.(rgcList)??rgcList)))(\1),\2]],
                 },
             },
         },
@@ -69,7 +80,7 @@ local function get_patches()
                     match = GAME_MENU,
                     -- The parenthesis keeps \1 apart from what follows: glued to a
                     -- name, Millennium reads another group, and reverts the file.
-                    replace = [[\1(#{{self}}?.gameMenuItem?.(\2)??null),\3]],
+                    replace = [[\1(]] .. PLUGIN .. [[.gameMenuItem?.(\2)??null),\3]],
                 },
             },
         },

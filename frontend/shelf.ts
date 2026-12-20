@@ -7,8 +7,7 @@
  * Steam sorts it, without the hidden games, cut to the size Steam would show.
  */
 
-import { useSyncExternalStore } from 'react';
-import { getHidden, getVersion, notify, show, subscribe } from './store';
+import { getHidden, notify, show } from './store';
 
 export interface AppOverview {
 	appid: number;
@@ -69,12 +68,11 @@ function bringBack(played: number[]) {
 
 /**
  * Called by the patched shelf component on each render, with Steam's list.
- * A React hook: it re-renders the shelf when the hidden games change. The
- * shelf is a MobX observer, so reading Steam's collections here also
- * re-renders it when Steam's data changes.
+ * Not a React hook: the patch itself follows the hidden games (see main.lua).
+ * The shelf is a MobX observer, so reading Steam's collections here re-renders
+ * it when Steam's data changes.
  */
-export function useShelfGames(steamApps: AppOverview[]): AppOverview[] {
-	useSyncExternalStore(subscribe, getVersion);
+export function shelfList(steamApps: AppOverview[]): AppOverview[] {
 	if (!Object.keys(getHidden()).length) {
 		remember(steamApps);
 		return steamApps;
@@ -94,8 +92,8 @@ export function useShelfGames(steamApps: AppOverview[]): AppOverview[] {
 
 /**
  * Called by Big Picture's home on each render, with its list of app ids as
- * JSON text, and Steam's hook that re-renders when the data read changes (that
- * component is not a MobX observer, unlike the shelf).
+ * JSON text. The patch calls it inside Steam's hook that re-renders when the
+ * data read changes: that component is not a MobX observer, unlike the shelf.
  *
  * Steam orders this list by what was launched on this PC. It is replaced with
  * the shelf's: same games, same order in both modes.
@@ -103,14 +101,12 @@ export function useShelfGames(steamApps: AppOverview[]): AppOverview[] {
  * While a game runs, the list starts with it, followed by a 0 that draws a
  * separator: that game always stays, hidden or not.
  */
-export function useBigPictureGames(json: string, useObserved: <T>(read: () => T) => T): string {
-	useSyncExternalStore(subscribe, getVersion);
+export function bigPictureList(json: string): string {
 	const overview = (id: number): AppOverview | undefined => (window as any).appStore?.GetAppOverviewByAppID?.(id);
-
-	const result = useObserved(() => {
-		const ids: number[] = JSON.parse(json);
-		const library = libraryByActivity();
-		if (!library?.length) return json;
+	const ids: number[] = JSON.parse(json);
+	const library = libraryByActivity();
+	let shown = ids;
+	if (library?.length) {
 		const out = ids[1] === 0 ? ids.slice(0, 2) : [];
 		const running = out[0];
 		const played: number[] = [];
@@ -126,8 +122,8 @@ export function useBigPictureGames(json: string, useObserved: <T>(read: () => T)
 			if (app && !out.includes(id) && !staysHidden(app, played)) out.push(id);
 		}
 		bringBack(played);
-		return JSON.stringify(out);
-	});
-	remember((JSON.parse(result) as number[]).map(overview).filter((a): a is AppOverview => !!a));
-	return result;
+		shown = out;
+	}
+	remember(shown.map(overview).filter((a): a is AppOverview => !!a));
+	return JSON.stringify(shown);
 }
