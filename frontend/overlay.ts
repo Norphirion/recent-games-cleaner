@@ -33,12 +33,17 @@ function fiberOf(el: Element): any {
 	return key ? (el as any)[key] : null;
 }
 
-/** The Recent Games shelf: the showcase whose collection id is "recent-games". */
+/**
+ * The Recent Games shelf: the list inside the collection "recent-games". Found
+ * by what Steam's components hold, not by class names: those are scrambled
+ * since December 2026, and the list's label depends on the language.
+ */
 function findShelf(doc: Document): HTMLElement | null {
-	for (const el of Array.from(doc.querySelectorAll<HTMLElement>('.ShowcaseOuter'))) {
-		for (let f = fiberOf(el), i = 0; f && i < 8; f = f.return, i++) {
-			const p = f.memoizedProps;
-			if (p?.strCollectionId === SHELF_ID || p?.collectionId === SHELF_ID) return el;
+	for (const el of Array.from(doc.querySelectorAll<HTMLElement>('[role="list"]'))) {
+		for (let f = fiberOf(el), i = 0; f && i < 40; f = f.return, i++) {
+			const id = f.memoizedProps?.strCollectionId ?? f.memoizedProps?.collectionId;
+			if (id === SHELF_ID) return el;
+			if (id) break;
 		}
 	}
 	return null;
@@ -61,8 +66,8 @@ function decorate(doc: Document) {
 		const app = appOf(card);
 		if (!app) continue;
 		card.setAttribute(CARD_ATTR, '');
-		// On the cover itself, below the card's date line, whatever the theme.
-		const host = card.querySelector<HTMLElement>('[class*="RecentGameMediaContainer"]') ?? card;
+		// On the cover itself: the card is its date line, then the cover.
+		const host = (card.lastElementChild as HTMLElement | null) ?? card;
 		if (doc.defaultView?.getComputedStyle(host).position === 'static') host.style.position = 'relative';
 		const button = doc.createElement('button');
 		button.className = BUTTON_CLASS;
